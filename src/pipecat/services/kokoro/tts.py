@@ -90,9 +90,14 @@ def language_to_kokoro_language(language: Language) -> str:
 
 @dataclass
 class KokoroTTSSettings(TTSSettings):
-    """Settings for KokoroTTSService."""
+    """Settings for KokoroTTSService.
 
-    pass
+    Parameters:
+        speed: Speech speed multiplier. 1.0 is normal, 1.15–1.25 is noticeably faster
+               while still sounding natural. Reduces CPU time per utterance.
+    """
+
+    speed: float = 1.0
 
 
 class KokoroTTSService(TTSService):
@@ -229,7 +234,8 @@ class KokoroTTSService(TTSService):
             lang = assert_given(self._settings.language)
             if lang is None:
                 raise ValueError("Kokoro TTS language must be specified")
-            stream = self._kokoro.create_stream(text, voice=voice, lang=lang, speed=1.0)
+            speed = getattr(self._settings, "speed", 1.0)
+            stream = self._kokoro.create_stream(text, voice=voice, lang=lang, speed=speed)
 
             async for samples, sample_rate in stream:
                 await self.stop_ttfb_metrics()
